@@ -1,0 +1,300 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Motion tokens. --ease-out also replaces Tailwind's built-in ease-out utility. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Anything using a bare Tailwind transition-* utility gets a short, strong ease-out. */
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --focus-ring-color: #2563eb;
+}
+
+:root {
+  color: #0f172a;
+  background: #f3f6fa;
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* One focus indicator for every interactive element. Inputs keep their own border + halo
+   (field-control); elements that set outline-none opt out explicitly. */
+@layer base {
+  :where(a[href], button, summary, [role="tab"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #f3f6fa;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Phones: form text stays at 16px so iOS Safari does not zoom the page when a field gets focus. */
+@media (max-width: 39.99rem) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+/* Press feedback: any pressable control scales down slightly while held. */
+@utility pressable {
+  transition-property: background-color, border-color, color, box-shadow, opacity, scale;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled, [aria-disabled="true"]) {
+      scale: 0.97;
+    }
+  }
+}
+
+.primary-button {
+  @apply pressable inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-bold text-white max-sm:min-h-11 shadow-[0_10px_22px_-16px_rgba(29,78,216,0.9)] hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.secondary-button {
+  @apply pressable inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-700 max-sm:min-h-11 hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.ghost-button {
+  @apply pressable inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-bold text-slate-600 max-sm:min-h-11 hover:bg-slate-100 hover:text-slate-950;
+}
+
+.premium-panel {
+  @apply rounded-xl border border-slate-200 bg-white shadow-[0_18px_38px_-30px_rgba(15,23,42,0.55)];
+}
+
+.field-control {
+  @apply rounded-lg border border-[#7b8aa0] bg-white text-base font-medium text-slate-800 outline-none transition-[border-color,box-shadow] placeholder:text-slate-500 focus:border-blue-600 focus:ring-4 focus:ring-blue-100 sm:text-sm;
+}
+
+/* ---------- Entrance motion ----------
+   Elements here mount when state flips, so they animate in with transitions plus
+   @starting-style (interruptible, no keyframes). Exits are not animated: the owning
+   components unmount them synchronously and that is behaviour, not styling. */
+
+/* Popovers (search, notifications, profile): scale from the trigger corner, never from 0. */
+/* In the components layer so utility classes (origin-top-left on the search panel) can override the default origin. */
+@layer components {
+  .overlay-panel {
+    transform-origin: top right;
+    opacity: 1;
+    transform: scale(1);
+    transition:
+      opacity 150ms var(--ease-out),
+      transform 150ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+}
+
+/* Toasts: slide a few px in from the top and fade. */
+.toast-enter {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* Drawer: panel slides in from the right on the iOS drawer curve, scrim fades. */
+.drawer-panel {
+  transform: translateX(0);
+  transition: transform 250ms var(--ease-drawer);
+
+  @starting-style {
+    transform: translateX(100%);
+  }
+}
+
+.drawer-scrim {
+  opacity: 1;
+  transition: opacity 200ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* Mobile nav scrim. */
+.nav-scrim {
+  opacity: 1;
+  transition: opacity 200ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* Login card: short rise + fade, driven by the page's existing mounted flag. */
+.login-card {
+  transition:
+    opacity 320ms var(--ease-out),
+    translate 320ms var(--ease-out);
+}
+
+/* Mobile sidebar slides on the drawer curve (it stays mounted, so it can transition both ways). */
+.nav-drawer {
+  transition: translate 250ms var(--ease-drawer);
+}
+
+@media (min-width: 48rem) {
+  .nav-drawer {
+    transition: none;
+  }
+}
+
+/* Category bars reveal left to right with clip-path so rounded ends stay intact. */
+.bar-fill {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 240ms var(--ease-out);
+
+  @starting-style {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.category-bars li:nth-child(2) .bar-fill { transition-delay: 30ms; }
+.category-bars li:nth-child(3) .bar-fill { transition-delay: 60ms; }
+.category-bars li:nth-child(4) .bar-fill { transition-delay: 90ms; }
+.category-bars li:nth-child(5) .bar-fill { transition-delay: 120ms; }
+.category-bars li:nth-child(n + 6) .bar-fill { transition-delay: 150ms; }
+
+/* Upload progress: scaleX keeps it on the compositor; linear because it is constant motion. */
+.progress-fill {
+  transform-origin: left center;
+  transition: transform 150ms linear;
+}
+
+/* Skeleton: a soft sheen sweeps across a static slate block. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: rgb(226 232 240 / 0.8);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
+  animation: skeleton-sheen 1.6s var(--ease-in-out) infinite;
+}
+
+.shield-pulse {
+  animation: shield-float 2.8s ease-in-out infinite;
+}
+
+@keyframes skeleton-sheen {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes shield-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* Reduced motion: drop movement, keep opacity fades that aid comprehension. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .shield-pulse {
+    animation: none;
+  }
+
+  .skeleton::after {
+    animation: none;
+    display: none;
+  }
+
+  .overlay-panel,
+  .toast-enter {
+    transform: none;
+
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  .drawer-panel {
+    transition: opacity 200ms ease;
+
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  .nav-drawer {
+    transition: none;
+  }
+
+  .login-card {
+    transition: opacity 200ms ease;
+    translate: none !important;
+  }
+
+  .bar-fill {
+    transition: none;
+  }
+
+  .progress-fill {
+    transition: none;
+  }
+}

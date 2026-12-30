@@ -1,0 +1,301 @@
+/* Dark theme: indigo-black surfaces with periwinkle and violet accents.
+   Active when <html data-theme="dark">. Tailwind colour utilities read CSS
+   variables, so most of the app changes by redefining the palette. */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0e0f1c;
+  --surface: #161829;
+  --raised: #1e2136;
+  --line: #2a2e48;
+  --accent-fill: #5f5ccf;
+  --accent-fill-hover: #6d69dc;
+  --focus-ring-color: #a9a6ff;
+  color: #e6e7f5;
+  background: var(--canvas);
+
+  --color-slate-50: #1b1e31;
+  --color-slate-100: #22253b;
+  --color-slate-200: #2a2e48;
+  --color-slate-300: #3b4061;
+  --color-slate-400: #777ca3;
+  --color-slate-500: #989dc2;
+  --color-slate-600: #b1b5d6;
+  --color-slate-700: #c8cbe6;
+  --color-slate-800: #d9dbf0;
+  --color-slate-900: #e8e9f8;
+  --color-slate-950: #f4f4fd;
+
+  --color-blue-50: #20213f;
+  --color-blue-100: #2c2c58;
+  --color-blue-200: #3a3a72;
+  --color-blue-300: #55549b;
+  --color-blue-400: #7b79cf;
+  --color-blue-600: #9693f5;
+  --color-blue-700: #aeabff;
+  --color-blue-800: #c5c3ff;
+
+  --color-cyan-50: #221f3d;
+  --color-cyan-100: #ded8ff;
+  --color-cyan-200: #cbc0ff;
+  --color-cyan-300: #b9a8ff;
+  --color-cyan-400: #a78ff7;
+  --color-cyan-500: #9b7fee;
+  --color-cyan-600: #a98ff5;
+  --color-cyan-700: #bcaaff;
+  --color-cyan-800: #cfc3ff;
+  --color-cyan-900: #ded6ff;
+
+  /* Status colours: quiet tinted backgrounds, soft pastel text. */
+  --color-red-50: #331c2c;
+  --color-red-100: #422236;
+  --color-red-200: #5c2e46;
+  --color-red-300: #86405f;
+  --color-red-400: #e87f9c;
+  --color-red-500: #f0809b;
+  --color-red-600: #c4486c;
+  --color-red-700: #ffa9bc;
+  --color-red-800: #ffbfce;
+
+  --color-amber-50: #302619;
+  --color-amber-200: #564324;
+  --color-amber-300: #7a5f31;
+  --color-amber-400: #c99a4e;
+  --color-amber-500: #eebb6c;
+  --color-amber-700: #f5cd8b;
+  --color-amber-800: #f9dcab;
+
+  --color-emerald-50: #142d2f;
+  --color-emerald-200: #22514c;
+  --color-emerald-300: #2f7066;
+  --color-emerald-500: #5fd3ae;
+  --color-emerald-700: #90e6c9;
+  --color-emerald-800: #abefd8;
+}
+
+[data-theme="dark"] body,
+[data-theme="dark"] .bg-\[\#F3F6FA\] {
+  background-color: var(--canvas);
+}
+
+/* Surfaces. --color-white is left alone so white button text stays white. */
+[data-theme="dark"] .bg-white,
+[data-theme="dark"] .premium-panel,
+[data-theme="dark"] .peer:checked ~ .peer-checked\:bg-white {
+  background-color: var(--surface);
+}
+
+[data-theme="dark"] .bg-white\/95 {
+  background-color: rgb(14 15 28 / 0.88);
+}
+
+[data-theme="dark"] .overlay-panel,
+[data-theme="dark"] .toast-enter {
+  background-color: var(--raised);
+}
+
+[data-theme="dark"] .field-control {
+  background-color: #121424;
+  border-color: #464b73;
+}
+
+[data-theme="dark"] .field-control:focus {
+  border-color: #9693f5;
+  --tw-ring-color: rgb(150 147 245 / 0.25);
+}
+
+[data-theme="dark"] .field-control.border-red-400 {
+  border-color: var(--color-red-400);
+}
+
+[data-theme="dark"] .secondary-button {
+  background-color: var(--raised);
+  border-color: var(--color-slate-300);
+}
+
+[data-theme="dark"] .secondary-button:hover:not(:disabled),
+[data-theme="dark"] .hover\:bg-slate-50:hover,
+[data-theme="dark"] .hover\:bg-slate-100:hover {
+  background-color: #282c47;
+}
+
+/* Solid buttons and selected chips. */
+[data-theme="dark"] .primary-button,
+[data-theme="dark"] .bg-blue-700,
+[data-theme="dark"] .bg-blue-600,
+[data-theme="dark"] .bg-slate-950 {
+  background-color: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: #fff;
+}
+
+[data-theme="dark"] .primary-button {
+  box-shadow: 0 10px 26px -14px rgb(124 108 240 / 0.9);
+}
+
+[data-theme="dark"] .primary-button:hover:not(:disabled),
+[data-theme="dark"] .hover\:bg-blue-800:hover {
+  background-color: var(--accent-fill-hover);
+}
+
+[data-theme="dark"] .bg-cyan-100 {
+  background-color: #2d2752;
+  color: #d8d0ff;
+}
+
+[data-theme="dark"] .bg-slate-950\/45,
+[data-theme="dark"] .bg-slate-950\/35 {
+  background-color: rgb(5 5 12 / 0.68);
+}
+
+/* Sidebar and the login brand panel are dark in both themes, so inside them
+   the slate scale keeps its original direction. */
+[data-theme="dark"] aside.nav-drawer,
+[data-theme="dark"] .login-card > section.hidden {
+  --color-slate-200: #dfe0f4;
+  --color-slate-300: #bfc2e2;
+  --color-slate-400: #9094bb;
+  --color-slate-800: #23263d;
+  --color-slate-950: #0e0f1c;
+}
+
+[data-theme="dark"] aside.nav-drawer {
+  background-color: #121322;
+}
+
+[data-theme="dark"] aside .bg-\[\#172033\] {
+  background-color: #282650;
+  --tw-ring-color: rgb(169 166 255 / 0.28);
+}
+
+[data-theme="dark"] .login-card > section.hidden {
+  background-image: linear-gradient(165deg, #25214a 0%, #15162a 100%);
+}
+
+[data-theme="dark"] .skeleton {
+  background-color: #22253b;
+}
+
+[data-theme="dark"] .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgb(169 166 255 / 0.1), transparent);
+}
+
+/* Charts: the pages pass light-theme hex values as SVG attributes. */
+[data-theme="dark"] .recharts-cartesian-grid line {
+  stroke: var(--line);
+}
+
+[data-theme="dark"] .recharts-cartesian-axis-tick-value {
+  fill: #989dc2;
+}
+
+[data-theme="dark"] .recharts-default-tooltip {
+  background-color: var(--raised) !important;
+  border-color: var(--color-slate-300) !important;
+  border-radius: 0.6rem;
+}
+
+[data-theme="dark"] .recharts-tooltip-label,
+[data-theme="dark"] .recharts-tooltip-item {
+  color: #e6e7f5 !important;
+}
+
+[data-theme="dark"] .recharts-rectangle.recharts-tooltip-cursor {
+  fill: rgb(169 166 255 / 0.08);
+}
+
+[data-theme="dark"] .recharts-pie-sector path,
+[data-theme="dark"] .recharts-sector {
+  stroke: var(--surface);
+}
+
+[data-theme="dark"] .ring-white {
+  --tw-ring-color: var(--canvas);
+}
+
+[data-theme="dark"] .ring-cyan-100 {
+  --tw-ring-color: #2d2752;
+}
+
+[data-theme="dark"] .peer:checked ~ .peer-checked\:bg-blue-600 {
+  background-color: var(--accent-fill-hover);
+}
+
+/* cyan-50 is light text on the two always-dark panels. */
+[data-theme="dark"] aside.nav-drawer,
+[data-theme="dark"] .login-card > section.hidden {
+  --color-cyan-50: #f1eeff;
+}
+
+/* Softer chart series than the light theme's saturated colours. */
+[data-theme="dark"] .recharts-wrapper [fill="#22c55e"] { fill: #5fd3ae; }
+[data-theme="dark"] .recharts-wrapper [fill="#f59e0b"] { fill: #eebb6c; }
+[data-theme="dark"] .recharts-wrapper [fill="#ef4444"] { fill: #f0809b; }
+[data-theme="dark"] .recharts-wrapper [fill="#0ea5e9"] { fill: #8fa4ff; }
+[data-theme="dark"] .recharts-wrapper [stroke="#0ea5e9"] { stroke: #9d9aff; }
+[data-theme="dark"] [style*="background-color: rgb(34, 197, 94)"] { background-color: #5fd3ae !important; }
+[data-theme="dark"] [style*="background-color: rgb(245, 158, 11)"] { background-color: #eebb6c !important; }
+[data-theme="dark"] [style*="background-color: rgb(239, 68, 68)"] { background-color: #f0809b !important; }
+[data-theme="dark"] [style*="background-color: rgb(14, 165, 233)"] { background-color: #8fa4ff !important; }
+
+[data-theme="dark"] * {
+  scrollbar-color: #363a5e transparent;
+}
+
+[data-theme="dark"] main:has(> .login-card) {
+  background-image:
+    radial-gradient(circle at top left, rgb(139 109 240 / 0.2), transparent 38%),
+    radial-gradient(circle at bottom right, rgb(95 92 207 / 0.18), transparent 38%),
+    linear-gradient(180deg, #0a0b15, #0e0f1c);
+}
+
+/* Page background: a soft indigo-to-violet wash that stays put while scrolling. */
+[data-theme="dark"] .bg-\[\#F3F6FA\] {
+  background-image:
+    radial-gradient(52rem 36rem at 102% -4%, rgb(244 92 182 / 0.38), transparent 66%),
+    radial-gradient(58rem 40rem at 34% -8%, rgb(74 134 255 / 0.34), transparent 66%),
+    radial-gradient(54rem 42rem at 6% 104%, rgb(40 160 255 / 0.28), transparent 66%),
+    radial-gradient(56rem 42rem at 96% 106%, rgb(196 86 236 / 0.34), transparent 66%),
+    radial-gradient(48rem 36rem at 62% 56%, rgb(122 92 240 / 0.22), transparent 70%),
+    linear-gradient(140deg, #10163a 0%, #12102a 42%, #1c1033 72%, #25102c 100%);
+  background-attachment: fixed;
+}
+
+/* "API online" glows, breathing gently. */
+[data-theme="dark"] [data-online] {
+  border-color: rgb(95 211 174 / 0.55);
+  box-shadow: 0 0 14px rgb(95 211 174 / 0.28), inset 0 0 10px rgb(95 211 174 / 0.1);
+  animation: online-glow 2.8s ease-in-out infinite;
+}
+
+[data-theme="dark"] [data-online] > span:first-child {
+  box-shadow: 0 0 8px 2px rgb(95 211 174 / 0.8);
+}
+
+@keyframes online-glow {
+  50% {
+    box-shadow: 0 0 24px rgb(95 211 174 / 0.45), inset 0 0 12px rgb(95 211 174 / 0.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="dark"] [data-online] {
+    animation: none;
+  }
+}
+
+/* Frosted cards and header, so the background colours show through softly. */
+[data-theme="dark"] .bg-\[\#F3F6FA\] .premium-panel,
+[data-theme="dark"] .bg-\[\#F3F6FA\] main .bg-white {
+  background-color: rgb(22 24 45 / 0.68);
+  border-color: rgb(170 160 255 / 0.16);
+}
+
+[data-theme="dark"] .bg-\[\#F3F6FA\] header.bg-white\/95 {
+  background-color: rgb(14 15 32 / 0.55);
+  border-color: rgb(170 160 255 / 0.16);
+}
+
+[data-theme="dark"] aside.nav-drawer {
+  background-image: linear-gradient(185deg, #171a3c 0%, #121223 48%, #241231 100%);
+}
