@@ -425,3 +425,7 @@ export async function mockUpdateUserRole(userId, role) {
   }
   return { id: userId, role }
 }
+
+export async function mockSignup(name, email) {
+  return { token: 'mock-signup', user: { id: 'USR-NEW', name: name.trim(), email: email.trim(), role: 'User' } }
+}

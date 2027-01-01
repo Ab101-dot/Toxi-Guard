@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Eye, EyeOff, LoaderCircle, ShieldAlert } from 'lucide-react'
 import { friendlyMessage } from '../services/errors'
+import { isMockMode } from '../services/mode'
 
 const DEMO_ACCOUNTS = [
   { email: 'admin@toxiguard.demo', role: 'Admin' },
@@ -8,9 +9,14 @@ const DEMO_ACCOUNTS = [
   { email: 'user@toxiguard.demo', role: 'User' },
 ]
 
-export function LoginPage({ onLogin }) {
-  const [email, setEmail] = useState('admin@toxiguard.demo')
-  const [password, setPassword] = useState('password')
+export function LoginPage({ onLogin, onSignup }) {
+  // Demo accounts exist only in mock mode; a real server needs a real account.
+  const demo = isMockMode()
+  const [isSignup, setIsSignup] = useState(false)
+  const [name, setName] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [email, setEmail] = useState(demo ? 'admin@toxiguard.demo' : '')
+  const [password, setPassword] = useState(demo ? 'password' : '')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -28,14 +34,36 @@ export function LoginPage({ onLogin }) {
       setError('Enter your email and password to sign in.')
       return
     }
+    if (isSignup) {
+      const problem =
+        name.trim().length < 2
+          ? 'Enter your name.'
+          : password.length < 8
+            ? 'Password must be at least 8 characters.'
+            : password !== confirm
+              ? 'The passwords do not match.'
+              : ''
+      if (problem) {
+        setError(problem)
+        return
+      }
+    }
     setError('')
     setIsSubmitting(true)
     try {
-      await onLogin(email.trim(), password)
+      if (isSignup) await onSignup(name.trim(), email.trim(), password)
+      else await onLogin(email.trim(), password)
     } catch (err) {
       setError(friendlyMessage(err))
       setIsSubmitting(false)
     }
+  }
+
+  const switchMode = () => {
+    setIsSignup((current) => !current)
+    setPassword('')
+    setConfirm('')
+    setError('')
   }
 
   const fillAccount = (account) => {
@@ -90,13 +118,27 @@ export function LoginPage({ onLogin }) {
               </div>
               <h1 className="text-xl font-extrabold tracking-tight text-slate-950">ToxiGuard AI</h1>
             </div>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-cyan-700">Sign in</p>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Access the dashboard</h2>
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-cyan-700">{isSignup ? 'Sign up' : 'Sign in'}</p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">{isSignup ? 'Create your account' : 'Access the dashboard'}</h2>
             <p className="mt-3 text-sm leading-6 text-slate-600">
-              Sign in with your ToxiGuard account to continue.
+              {isSignup ? 'New accounts start with the User role.' : 'Sign in with your ToxiGuard account to continue.'}
             </p>
 
             <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+              {isSignup ? (
+                <label className="block">
+                  <span className="mb-2 block text-sm font-semibold text-slate-700">Full name</span>
+                  <input
+                    type="text"
+                    required
+                    autoComplete="name"
+                    maxLength={80}
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    className="field-control h-12 w-full px-4"
+                  />
+                </label>
+              ) : null}
               <label className="block">
                 <span className="mb-2 block text-sm font-semibold text-slate-700">Email</span>
                 <input
@@ -114,7 +156,7 @@ export function LoginPage({ onLogin }) {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
-                    autoComplete="current-password"
+                    autoComplete={isSignup ? 'new-password' : 'current-password'}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     className="field-control h-12 w-full pl-4 pr-12"
@@ -130,6 +172,19 @@ export function LoginPage({ onLogin }) {
                   </button>
                 </div>
               </label>
+              {isSignup ? (
+                <label className="block">
+                  <span className="mb-2 block text-sm font-semibold text-slate-700">Confirm password</span>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="new-password"
+                    value={confirm}
+                    onChange={(event) => setConfirm(event.target.value)}
+                    className="field-control h-12 w-full px-4"
+                  />
+                </label>
+              ) : null}
               {error ? (
                 <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
                   {error}
@@ -139,14 +194,22 @@ export function LoginPage({ onLogin }) {
                 {isSubmitting ? (
                   <>
                     <LoaderCircle className="h-4 w-4 animate-spin" />
-                    Signing in...
+                    {isSignup ? 'Creating account...' : 'Signing in...'}
                   </>
                 ) : (
-                  'Sign in to Dashboard'
+                  isSignup ? 'Create account' : 'Sign in to Dashboard'
                 )}
               </button>
             </form>
 
+            <p className="mt-5 text-center text-sm text-slate-600">
+              {isSignup ? 'Already have an account?' : 'New to ToxiGuard?'}{' '}
+              <button type="button" onClick={switchMode} disabled={isSubmitting} className="min-h-11 font-bold text-cyan-700 hover:underline">
+                {isSignup ? 'Sign in' : 'Create an account'}
+              </button>
+            </p>
+
+            {demo && !isSignup ? (
             <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-5">
               <p className="text-sm font-semibold text-slate-900">Demo accounts</p>
               <p className="mt-1 text-xs text-slate-600">Select an account to fill the form. The password is "password".</p>
@@ -164,6 +227,7 @@ export function LoginPage({ onLogin }) {
                 ))}
               </div>
             </div>
+            ) : null}
           </div>
         </section>
       </div>

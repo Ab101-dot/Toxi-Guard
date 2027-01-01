@@ -77,6 +77,21 @@ export async function login(email, password) {
   }
 }
 
+export async function signup(name, email, password) {
+  if (isMockMode()) return mock.mockSignup(name, email, password)
+  return toSession(await request('/auth/signup', { method: 'POST', body: { name, email, password } }))
+}
+
+/** Tells the server to cancel the refresh token. Signing out on this device does not wait for it. */
+export async function logout(refreshToken) {
+  if (isMockMode() || !refreshToken) return
+  try {
+    await request('/auth/logout', { method: 'POST', body: { refresh_token: refreshToken } })
+  } catch {
+    // The server is unreachable; the refresh token then runs out by itself.
+  }
+}
+
 export async function getHealth() {
   if (isMockMode()) return viaMock(() => mock.mockGetHealth())
   return live(async () => toHealth(await request('/health')))

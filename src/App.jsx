@@ -23,9 +23,9 @@ import { RequireRole } from './components/RequireRole'
 import { ToastViewport } from './components/ui'
 import { useHealth } from './hooks/useHealth'
 import { defaultSettings, initialAlerts, initialComments, initialLogs, initialNotifications, initialUsers } from './data/mockData'
-import { UNAUTHORIZED_EVENT, login, setMockOffline, updateAlertStatus } from './services/api'
+import { UNAUTHORIZED_EVENT, login, logout, setMockOffline, signup, updateAlertStatus } from './services/api'
 import { ApiError, friendlyMessage } from './services/errors'
-import { clearSession, isValidSession, loadSession, loadSettings, saveSession, saveSettings } from './services/session'
+import { clearSession, isSessionExpired, isValidSession, loadSession, loadSettings, saveSession, saveSettings } from './services/session'
 import { formatDateTime, localDayKey, relativeTime } from './utils/format'
 import { canAccess } from './utils/roles'
 
@@ -164,7 +164,16 @@ function App() {
       navigate('/login')
     }
     window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
-    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+    // Sign out when the refresh token has run out, even if no request is made.
+    const timer = window.setInterval(() => {
+      if (!isSessionExpired()) return
+      clearSession()
+      onUnauthorized()
+    }, 15_000)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+    }
   }, [navigate, showToast])
 
   const addNotification = ({ title, description, status, type, route }) => {
@@ -297,16 +306,18 @@ function App() {
   )
   const unreadNotificationCount = visibleNotifications.filter((notification) => !notification.read).length
 
-  const handleLogin = async (email, password) => {
-    const next = await login(email, password)
+  const startSession = (next, greeting) => {
     if (!isValidSession(next)) {
       throw new ApiError({ code: 'UNKNOWN', message: 'Sign-in failed: the server returned an incomplete account.' })
     }
     saveSession(next)
     setSession(next)
-    showToast('Signed in', `Welcome back, ${next.user.name.split(' ')[0]}.`, 'success')
+    showToast('Signed in', `${greeting}, ${next.user.name.split(' ')[0]}.`, 'success')
     navigate(safeRedirect(location.state?.from), { replace: true })
   }
+
+  const handleLogin = async (email, password) => startSession(await login(email, password), 'Welcome back')
+  const handleSignup = async (name, email, password) => startSession(await signup(name, email, password), 'Welcome')
 
   // Safety net: a session without a known role can never reach a page, so sign out instead of redirecting in circles.
   const handleInvalidSession = () => {
@@ -316,6 +327,7 @@ function App() {
   }
 
   const handleLogout = () => {
+    logout(loadSession()?.refreshToken)
     clearSession()
     // The "simulate offline" demo switch should not outlive the session that turned it on.
     setMockOffline(false)
@@ -517,7 +529,7 @@ function App() {
       <Routes>
         <Route
           path="/login"
-          element={currentUser ? <Navigate to={safeRedirect(location.state?.from)} replace /> : <LoginPage onLogin={handleLogin} />}
+          element={currentUser ? <Navigate to={safeRedirect(location.state?.from)} replace /> : <LoginPage onLogin={handleLogin} onSignup={handleSignup} />}
         />
 
         <Route
