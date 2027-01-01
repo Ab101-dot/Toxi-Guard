@@ -37,6 +37,7 @@ export function loadSession(mode = currentMode()) {
     if (!raw) return null
     const session = JSON.parse(raw)
     if (!isValidSession(session) || session.mode !== mode) return null
+    if (Number.isFinite(session.refreshExpiresAt) && Date.now() >= session.refreshExpiresAt) return null
     return session
   } catch {
     return null
@@ -61,6 +62,12 @@ export function clearSession() {
 
 export function getSessionToken() {
   return loadSession()?.token ?? null
+}
+
+/** True once the refresh token has run out, so the session cannot be renewed any more. */
+export function isSessionExpired(now = Date.now()) {
+  const expiresAt = loadSession()?.refreshExpiresAt
+  return Number.isFinite(expiresAt) && now >= expiresAt
 }
 
 const SETTINGS_KEY = 'toxiguard-settings'

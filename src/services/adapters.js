@@ -131,7 +131,9 @@ export function normalizeRole(role) {
 export function toSession(raw) {
   const user = raw?.user ?? {}
   return {
-    token: raw?.token,
+    token: raw?.access_token ?? raw?.token,
+    refreshToken: raw?.refresh_token,
+    refreshExpiresAt: raw?.refresh_expires_in ? Date.now() + raw.refresh_expires_in * 1000 : undefined,
     user: { id: user.id, name: user.name, email: user.email, role: normalizeRole(user.role) },
   }
 }
